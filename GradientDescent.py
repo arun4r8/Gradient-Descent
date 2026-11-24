@@ -12,6 +12,11 @@ sample = pd.read_csv(file)
 X = sample.iloc[:, 0].values
 Y = sample.iloc[:, 1].values
 
+# Feature Scaling (standardize x so the loss surface is evenly curved)
+x_mean = X.mean()
+x_std = X.std()
+X = (X - x_mean) / x_std
+
 # Residual Squared Loss Function
 rslf = (a_sym * x_sym + b_sym - y_sym) ** 2
 
@@ -26,7 +31,7 @@ partial_b = lambdify((a_sym, b_sym, x_sym, y_sym), partial_b, 'numpy')
 # Gradient Descent
 a = 0.0
 b = 0.0
-learning_rate = 1e-6
+learning_rate = 0.1
 tolerance = 1e-6
 max_iterations = 10000
 
@@ -46,6 +51,10 @@ for i in range(max_iterations):
     if abs(srslfa) < tolerance and abs(srslfb) < tolerance:
         print(f"Converged after {i+1} iterations.")
         break
+
+# Undo Scaling (map a, b back to the original x units)
+b = b - a * x_mean / x_std
+a = a / x_std
 
 # Results
 print()
